@@ -1,0 +1,221 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import cocktails from "../../data/cocktails.json";
+import type { Cocktail } from "../../lib/types";
+
+export function getStaticPaths() {
+  return (cocktails as Cocktail[]).map((cocktail) => ({
+    params: { id: cocktail.id },
+    props: { cocktail },
+  }));
+}
+
+const { cocktail } = Astro.props as { cocktail: Cocktail };
+const pageTitle = `${cocktail.name} Recipe`;
+---
+
+<Layout title={pageTitle}>
+  <main class="shell detail-shell">
+    <a class="back-link" href="/">Back to all cocktails</a>
+
+    <section class="hero">
+      <div class="left">
+        <p class="tag">{cocktail.category}</p>
+        <h1>{cocktail.name}</h1>
+        <p class="deck">{cocktail.type}</p>
+
+        <div class="chips">
+          {cocktail.served && <span>Served: {cocktail.served}</span>}
+          {cocktail.glass && <span>Glass: {cocktail.glass}</span>}
+        </div>
+      </div>
+
+      <div class="placeholder" role="img" aria-label={cocktail.image.alt}>
+        <strong>PHOTO PLACEHOLDER</strong>
+        <small>{cocktail.name}</small>
+      </div>
+    </section>
+
+    <section class="recipe-grid">
+      <article class="block">
+        <h2>Ingredients</h2>
+        <ul>
+          {cocktail.ingredients.map((ingredient) => (
+            <li>
+              {ingredient.amountMl !== null ? (
+                <>
+                  <strong>{ingredient.amountMl} ml</strong> {ingredient.name}
+                </>
+              ) : (
+                ingredient.name
+              )}
+            </li>
+          ))}
+        </ul>
+      </article>
+
+      <article class="block">
+        <h2>Method</h2>
+        <p>{cocktail.method}</p>
+        {cocktail.notes ? (
+          <>
+            <h3>Notes</h3>
+            <p>{cocktail.notes}</p>
+          </>
+        ) : null}
+      </article>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .detail-shell {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .back-link {
+    width: fit-content;
+    text-decoration: none;
+    color: var(--ink-dark);
+    background: rgb(255 255 255 / 0.58);
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    padding: 0.46rem 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 1rem;
+  }
+
+  .left {
+    background: linear-gradient(150deg, var(--surface), var(--surface-2));
+    border: 2px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+  }
+
+  .tag {
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--ink-soft);
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
+
+  h1 {
+    margin: 0.35rem 0;
+    text-transform: uppercase;
+    font-size: clamp(2rem, 5vw, 3.9rem);
+    line-height: 1;
+  }
+
+  .deck {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.08rem;
+    color: var(--ink-soft);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+  }
+
+  .chips span {
+    background: var(--accent-3);
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+
+  .placeholder {
+    border: 2px solid var(--line);
+    border-radius: var(--radius-md);
+    min-height: 200px;
+    background:
+      radial-gradient(circle at 10% 15%, rgb(255 255 255 / 0.35), transparent 24%),
+      linear-gradient(130deg, var(--accent), var(--accent-2), var(--accent-3));
+    display: grid;
+    place-content: center;
+    text-align: center;
+    color: var(--ink-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .placeholder strong {
+    font-size: 0.86rem;
+  }
+
+  .placeholder small {
+    margin-top: 0.3rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .block {
+    border: 2px solid var(--line);
+    border-radius: var(--radius-md);
+    background: linear-gradient(170deg, var(--panel), var(--panel-2));
+    padding: 1rem;
+    box-shadow: var(--shadow-soft);
+  }
+
+  h2 {
+    margin: 0 0 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 1.25rem;
+  }
+
+  h3 {
+    margin: 0.9rem 0 0.45rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.95rem;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+  }
+
+  p {
+    margin: 0;
+    color: var(--ink-soft);
+    line-height: 1.45;
+  }
+
+  @media (max-width: 860px) {
+    .hero,
+    .recipe-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .placeholder {
+      min-height: 160px;
+    }
+  }
+</style>

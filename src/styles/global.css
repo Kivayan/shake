@@ -1,0 +1,50 @@
+:root {
+  --bg: #ffecd1;
+  --bg-2: #ffd5ac;
+  --surface: rgb(255 252 245 / 0.9);
+  --surface-2: rgb(255 245 228 / 0.9);
+  --panel: #fff8ed;
+  --panel-2: #ffe8cf;
+  --ink: #25130e;
+  --ink-soft: #5e3d2d;
+  --ink-dark: #231109;
+  --accent: #ff7744;
+  --accent-2: #ff9d2f;
+  --accent-3: #ffce3b;
+  --line: #2d1610;
+  --radius-md: 18px;
+  --shadow-soft: 0 10px 30px rgb(71 31 12 / 0.15);
+  --shadow-strong: 0 16px 35px rgb(61 28 8 / 0.24);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: "Barlow", "Trebuchet MS", sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 6% 15%, rgb(255 120 68 / 0.45), transparent 25%),
+    radial-gradient(circle at 86% 6%, rgb(255 164 45 / 0.45), transparent 30%),
+    linear-gradient(140deg, var(--bg), var(--bg-2));
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: "Archivo Black", "Arial Black", sans-serif;
+}
+
+.shell {
+  width: min(1100px, 92vw);
+  margin: 0 auto;
+  padding: 1.7rem 0 3rem;
+}

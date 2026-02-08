@@ -1,0 +1,514 @@
+---
+import Layout from "../layouts/Layout.astro";
+import cocktails from "../data/cocktails.json";
+
+const normalizeIngredient = (value: string) => {
+  const normalized = value
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (normalized.includes("angostura")) {
+    return "angostura";
+  }
+
+  if (/\b(?:simple|sugar)\s+syrup\b/.test(normalized)) {
+    return "simple syrup";
+  }
+
+  return normalized;
+};
+
+const categoryOptions = [
+  "All categories",
+  ...Array.from(new Set(cocktails.map((cocktail) => cocktail.category))).sort((a, b) =>
+    a.localeCompare(b),
+  ),
+];
+
+const ingredientCounts = new Map<string, number>();
+
+for (const cocktail of cocktails) {
+  const uniqueNames = new Set(cocktail.ingredients.map((ingredient) => normalizeIngredient(ingredient.name)));
+  for (const name of uniqueNames) {
+    if (!name) {
+      continue;
+    }
+    ingredientCounts.set(name, (ingredientCounts.get(name) ?? 0) + 1);
+  }
+}
+
+const popularIngredients = [...ingredientCounts.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .slice(0, 18)
+  .map(([name]) => name);
+---
+
+<Layout title="IBA Cocktails Browser">
+  <main class="shell atlas">
+    <header class="hero">
+      <p class="eyebrow">IBA Cocktail Atlas</p>
+      <h1>Shake up a drink in two clicks</h1>
+      <p class="subtle">Search by drink name or ingredient. Open each card for full recipe details.</p>
+    </header>
+
+    <section class="filters">
+      <label for="search">Search
+        <input id="search" name="search" type="search" placeholder="Try: negroni, lime, campari" />
+      </label>
+
+      <label for="category">Category
+        <select id="category" name="category">
+          {categoryOptions.map((category) => (
+            <option value={category === "All categories" ? "all" : category}>{category}</option>
+          ))}
+        </select>
+      </label>
+    </section>
+
+    <section class="have-block" aria-labelledby="have-title">
+      <p class="have-title" id="have-title">I have:</p>
+      <div class="have-tiles" id="have-tiles">
+        {popularIngredients.map((ingredient) => (
+          <button type="button" class="have-tile" data-ingredient={ingredient} aria-pressed="false">
+            {ingredient}
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <p class="results" id="results">Showing {cocktails.length} of {cocktails.length} cocktails</p>
+
+    <section class="grid" id="grid">
+      {cocktails.map((cocktail) => {
+        const searchIndex = [
+          cocktail.name,
+          cocktail.type,
+          cocktail.category,
+          cocktail.method,
+          cocktail.notes ?? "",
+          ...cocktail.ingredients.map((ingredient) => ingredient.name),
+          ...cocktail.ingredients.map((ingredient) => ingredient.raw),
+        ]
+          .join(" ")
+          .toLowerCase();
+
+        return (
+          <a
+            class="card"
+            href={`/cocktails/${cocktail.id}/`}
+            data-search={searchIndex}
+            data-category={cocktail.category}
+            data-ingredients={cocktail.ingredients
+              .map((ingredient) => normalizeIngredient(ingredient.name))
+              .filter(Boolean)
+              .join("|")}
+          >
+            <div class="image" role="img" aria-label={cocktail.image.alt}>
+              <span>PHOTO PLACEHOLDER</span>
+            </div>
+
+            <div class="card-body">
+              <p class="meta">{cocktail.category} · {cocktail.type}</p>
+              <h2>{cocktail.name}</h2>
+
+              <ul>
+                {cocktail.ingredients.map((ingredient) => (
+                  <li>
+                    {ingredient.amountMl !== null ? (
+                      <>
+                        <strong>{ingredient.amountMl} ml</strong> {ingredient.name}
+                      </>
+                    ) : (
+                      ingredient.name
+                    )}
+                  </li>
+                ))}
+              </ul>
+
+              <p class="method">{cocktail.method}</p>
+            </div>
+          </a>
+        );
+      })}
+    </section>
+  </main>
+
+  <script>
+    const searchInput = document.getElementById("search");
+    const categorySelect = document.getElementById("category");
+    const grid = document.getElementById("grid");
+    const results = document.getElementById("results");
+    const haveTiles = document.getElementById("have-tiles");
+
+    if (
+      searchInput instanceof HTMLInputElement &&
+      categorySelect instanceof HTMLSelectElement &&
+      grid &&
+      results &&
+      haveTiles
+    ) {
+      const cards = Array.from(grid.querySelectorAll(".card")).map((card, index) => ({
+        element: card,
+        index,
+        name: (card.querySelector("h2")?.textContent || "").trim(),
+        category: card.getAttribute("data-category") || "",
+        search: card.getAttribute("data-search") || "",
+        ingredients: new Set((card.getAttribute("data-ingredients") || "").split("|").filter(Boolean)),
+      }));
+      const total = cards.length;
+      const categoryValues = new Set(
+        Array.from(categorySelect.querySelectorAll("option")).map(
+          (option) => option.getAttribute("value") || "",
+        ),
+      );
+      const ingredientButtons = Array.from(haveTiles.querySelectorAll("button[data-ingredient]"));
+      const ingredientValues = new Set(
+        ingredientButtons.map((button) => button.getAttribute("data-ingredient") || "").filter(Boolean),
+      );
+      const selectedIngredients = new Set();
+
+      const readStateFromUrl = () => {
+        const params = new URLSearchParams(window.location.search);
+        const q = params.get("q") ?? "";
+        const categoryParam = params.get("category") ?? "all";
+        const have = params.getAll("have");
+        const category = categoryValues.has(categoryParam) ? categoryParam : "all";
+
+        searchInput.value = q;
+        categorySelect.value = category;
+
+        selectedIngredients.clear();
+        have.forEach((value) => {
+          if (ingredientValues.has(value)) {
+            selectedIngredients.add(value);
+          }
+        });
+
+        ingredientButtons.forEach((button) => {
+          const ingredient = button.getAttribute("data-ingredient") || "";
+          button.setAttribute("aria-pressed", selectedIngredients.has(ingredient) ? "true" : "false");
+        });
+      };
+
+      const writeStateToUrl = () => {
+        const params = new URLSearchParams();
+        const q = searchInput.value.trim();
+        const category = categorySelect.value;
+
+        if (q) {
+          params.set("q", q);
+        }
+
+        if (category !== "all") {
+          params.set("category", category);
+        }
+
+        Array.from(selectedIngredients)
+          .sort((a, b) => String(a).localeCompare(String(b)))
+          .forEach((ingredient) => params.append("have", String(ingredient)));
+
+        const query = params.toString();
+        const nextUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+
+        window.history.replaceState(null, "", nextUrl);
+      };
+
+      const applyFilters = () => {
+        const needle = searchInput.value.trim().toLowerCase();
+        const category = categorySelect.value;
+        const neededIngredients = Array.from(selectedIngredients).map(String);
+        const hasHaveFilter = neededIngredients.length > 0;
+        let shown = 0;
+        const visibleCards = [];
+
+        cards.forEach((card) => {
+          const categoryOk = category === "all" || category === card.category;
+          const queryOk = !needle || card.search.includes(needle);
+          const matchedIngredientCount = neededIngredients.filter((ingredient) =>
+            card.ingredients.has(ingredient),
+          ).length;
+          const haveOk = neededIngredients.length === 0 || matchedIngredientCount > 0;
+          const visible = categoryOk && queryOk && haveOk;
+          card.element.toggleAttribute("hidden", !visible);
+          if (!visible) {
+            return;
+          }
+
+          shown += 1;
+
+          const ingredientCount = Math.max(card.ingredients.size, 1);
+          const matchRatio = matchedIngredientCount / ingredientCount;
+          visibleCards.push({
+            ...card,
+            matchedIngredientCount,
+            matchRatio,
+          });
+        });
+
+        if (hasHaveFilter) {
+          visibleCards
+            .sort((a, b) => {
+              if (b.matchRatio !== a.matchRatio) {
+                return b.matchRatio - a.matchRatio;
+              }
+
+              if (b.matchedIngredientCount !== a.matchedIngredientCount) {
+                return b.matchedIngredientCount - a.matchedIngredientCount;
+              }
+
+              return a.name.localeCompare(b.name) || a.index - b.index;
+            })
+            .forEach((card) => grid.appendChild(card.element));
+        } else {
+          cards
+            .slice()
+            .sort((a, b) => a.index - b.index)
+            .forEach((card) => grid.appendChild(card.element));
+        }
+
+        results.textContent = `Showing ${shown} of ${total} cocktails`;
+        writeStateToUrl();
+      };
+
+      readStateFromUrl();
+      applyFilters();
+
+      searchInput.addEventListener("input", applyFilters);
+      categorySelect.addEventListener("change", applyFilters);
+      ingredientButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const ingredient = button.getAttribute("data-ingredient") || "";
+          if (!ingredient) {
+            return;
+          }
+
+          if (selectedIngredients.has(ingredient)) {
+            selectedIngredients.delete(ingredient);
+            button.setAttribute("aria-pressed", "false");
+          } else {
+            selectedIngredients.add(ingredient);
+            button.setAttribute("aria-pressed", "true");
+          }
+
+          applyFilters();
+        });
+      });
+      window.addEventListener("popstate", () => {
+        readStateFromUrl();
+        applyFilters();
+      });
+    }
+  </script>
+</Layout>
+
+<style>
+  .atlas .hero {
+    margin-bottom: 1rem;
+    animation: rise 0.5s ease-out;
+  }
+
+  .atlas .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.72rem;
+    color: var(--accent);
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .atlas h1 {
+    margin: 0.32rem 0;
+    font-size: clamp(2rem, 5vw, 3.6rem);
+    line-height: 1;
+    max-width: 13ch;
+    text-transform: uppercase;
+  }
+
+  .atlas .subtle {
+    margin: 0;
+    color: var(--ink-soft);
+    max-width: 60ch;
+  }
+
+  .atlas .filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 0.9rem;
+    background: linear-gradient(135deg, var(--surface), var(--surface-2));
+    border: 2px solid var(--line);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-soft);
+    padding: 0.95rem;
+    backdrop-filter: blur(4px);
+  }
+
+  .atlas label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.83rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+
+  .atlas input,
+  .atlas select {
+    width: 100%;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.88);
+    color: var(--ink);
+    padding: 0.65rem 0.75rem;
+    font-size: 1rem;
+    font-family: inherit;
+  }
+
+  .atlas .results {
+    color: var(--ink-soft);
+    margin: 0.95rem 0 0.75rem;
+    font-weight: 600;
+  }
+
+  .atlas .have-block {
+    margin-top: 0.9rem;
+    padding: 0.8rem 0.9rem;
+    border: 2px solid var(--line);
+    border-radius: var(--radius-md);
+    background: rgb(255 255 255 / 0.52);
+  }
+
+  .atlas .have-title {
+    margin: 0 0 0.55rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.83rem;
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+
+  .atlas .have-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .atlas .have-tile {
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.9);
+    color: var(--ink);
+    padding: 0.35rem 0.7rem;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .atlas .have-tile[aria-pressed="true"] {
+    background: var(--accent-3);
+  }
+
+  .atlas .grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  }
+
+  .atlas .card {
+    text-decoration: none;
+    color: inherit;
+    background: linear-gradient(160deg, var(--panel), var(--panel-2));
+    border: 2px solid var(--line);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .atlas .card[hidden] {
+    display: none;
+  }
+
+  .atlas .card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-strong);
+  }
+
+  .atlas .image {
+    height: 146px;
+    background:
+      radial-gradient(circle at 15% 20%, rgb(255 255 255 / 0.34), transparent 28%),
+      linear-gradient(125deg, var(--accent), var(--accent-2) 58%, var(--accent-3));
+    display: grid;
+    place-items: center;
+    color: var(--ink-dark);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    font-size: 0.74rem;
+  }
+
+  .atlas .card-body {
+    padding: 0.95rem;
+  }
+
+  .atlas .meta {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-weight: 700;
+  }
+
+  .atlas h2 {
+    margin: 0.3rem 0 0.65rem;
+    font-size: 1.4rem;
+    text-wrap: balance;
+  }
+
+  .atlas ul {
+    margin: 0;
+    padding: 0.6rem 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.92rem;
+    border-top: 1px dashed var(--line);
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .atlas .method {
+    margin: 0.8rem 0 0.2rem;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .atlas .filters {
+      grid-template-columns: 1fr;
+    }
+
+    .atlas h1 {
+      max-width: none;
+    }
+  }
+</style>
