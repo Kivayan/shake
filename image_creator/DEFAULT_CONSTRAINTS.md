@@ -1,0 +1,6 @@
+- Single cocktail only, centered in frame
+- Realistic drink photography; no illustration style
+- Focus on liquid texture, glass shape, and garnish details
+- No text, labels, logos, or watermarks
+- Clean background with subtle depth separation
+- Feature entire glass, standing on wooden surface.

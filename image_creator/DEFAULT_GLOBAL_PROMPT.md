@@ -1,0 +1,1 @@
+Realistic editorial cocktail photography in a controlled studio scene with consistent lighting, natural glass reflections, and true-to-life color rendering. Downward angle showcasing the drink's surface texture, garnish details, and glass shape. Clean background with subtle depth separation.
