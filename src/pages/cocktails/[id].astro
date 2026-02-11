@@ -146,9 +146,11 @@ const pageTitle = `${cocktail.name} Recipe`;
   .hero-image {
     border: 2px solid var(--line);
     border-radius: var(--radius-md);
-    min-height: 200px;
     width: 100%;
+    aspect-ratio: 1 / 1;
+    height: auto;
     object-fit: cover;
+    object-position: center;
     display: block;
   }
 
@@ -201,8 +203,5 @@ const pageTitle = `${cocktail.name} Recipe`;
       grid-template-columns: 1fr;
     }
 
-    .hero-image {
-      min-height: 160px;
-    }
   }
 </style>
