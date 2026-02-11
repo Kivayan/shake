@@ -5,12 +5,13 @@ It captures commands, conventions, and guardrails discovered from the codebase.
 
 ## Project Overview
 
-- App type: Astro static site.
-- Package manager lockfile present: `bun.lock` (prefer `bun` commands).
-- Language mix: Astro, TypeScript, JavaScript (ESM), CSS.
+- App type: Astro static site + Python CLI sub-project.
+- Package manager lockfiles present: `bun.lock` (root app), `image_creator/uv.lock` (Python CLI).
+- Language mix: Astro, TypeScript, JavaScript (ESM), CSS, Python.
 - Data source: `data/iba-cocktails-wiki.json`.
 - Normalized app data: `src/data/cocktails.json`.
 - Main pages: `src/pages/index.astro`, `src/pages/cocktails/[id].astro`.
+- Additional sub-project: `image_creator/` (cocktail image generation CLI).
 
 ## Core Philosophy
 
@@ -32,6 +33,7 @@ It captures commands, conventions, and guardrails discovered from the codebase.
 ## Install
 
 - `bun install`
+- `cd image_creator && uv sync`
 
 ## Dev / Build / Preview Commands
 
@@ -40,6 +42,10 @@ It captures commands, conventions, and guardrails discovered from the codebase.
 - `bun run preview` - preview built output locally.
 - `bun run check` - run `astro check` (type/content diagnostics).
 - `bun run data:normalize` - regenerate `src/data/cocktails.json` from source data.
+- `cd image_creator && uv run cocktail-images --help` - show image creator CLI commands.
+- `cd image_creator && uv run cocktail-images list` - list available cocktail IDs.
+- `cd image_creator && uv run cocktail-images id <cocktail-id> --model <model> [--dry-run]` - generate one cocktail image.
+- `cd image_creator && uv run cocktail-images all --model <model> --yes` - generate images for full dataset.
 
 ## Lint / Format / Test Reality Check
 
@@ -47,6 +53,8 @@ It captures commands, conventions, and guardrails discovered from the codebase.
 - There is currently no formatter script in `package.json`.
 - There is currently no test runner configured in `package.json`.
 - Use `bun run check` as the main static correctness gate.
+- `image_creator/` has no configured test runner yet.
+- `image_creator/` dev tooling includes Ruff via optional dependency (`uv run ruff check`).
 
 ## Running a Single Test
 
@@ -73,6 +81,11 @@ It captures commands, conventions, and guardrails discovered from the codebase.
 - `src/styles/global.css` - design tokens and base styles.
 - `src/lib/types.ts` - core TypeScript interfaces for normalized cocktail data.
 - `scripts/normalize-cocktails.mjs` - source-data normalization script.
+- `image_creator/src/image_creator/cli.py` - Python CLI entrypoint (`cocktail-images`).
+- `image_creator/src/image_creator/generator.py` - model invocation + image generation flow.
+- `image_creator/src/image_creator/prompting.py` - prompt composition helpers.
+- `image_creator/DEFAULT_GLOBAL_PROMPT.md` - default global creative prompt.
+- `image_creator/DEFAULT_CONSTRAINTS.md` - default image constraints.
 
 ## Code Style: General
 
@@ -150,5 +163,6 @@ It captures commands, conventions, and guardrails discovered from the codebase.
 
 - Before finishing substantial edits, run `bun run check` when possible.
 - Run `bun run build` when changes affect routing, Astro config, or production output.
+- For `image_creator/` edits, run `uv run cocktail-images --help` (or a targeted command with `--dry-run`) to validate CLI wiring.
 - If command execution is not possible, state what should be run manually.
 - Prefer small diffs that are easy for humans to review.

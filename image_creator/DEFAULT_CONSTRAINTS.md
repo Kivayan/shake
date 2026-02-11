@@ -3,4 +3,4 @@
 - Focus on liquid texture, glass shape, and garnish details
 - No text, labels, logos, or watermarks
 - Clean background with subtle depth separation
-- Feature entire glass, standing on wooden surface.
+- Feature entire glass at 45 angle

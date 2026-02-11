@@ -30,10 +30,13 @@ const pageTitle = `${cocktail.name} Recipe`;
         </div>
       </div>
 
-      <div class="placeholder" role="img" aria-label={cocktail.image.alt}>
-        <strong>PHOTO PLACEHOLDER</strong>
-        <small>{cocktail.name}</small>
-      </div>
+      <img
+        class="hero-image"
+        src={`/images/cocktails/${cocktail.id}.png`}
+        alt={cocktail.image.alt}
+        loading="lazy"
+        decoding="async"
+      />
     </section>
 
     <section class="recipe-grid">
@@ -140,29 +143,13 @@ const pageTitle = `${cocktail.name} Recipe`;
     font-weight: 700;
   }
 
-  .placeholder {
+  .hero-image {
     border: 2px solid var(--line);
     border-radius: var(--radius-md);
     min-height: 200px;
-    background:
-      radial-gradient(circle at 10% 15%, rgb(255 255 255 / 0.35), transparent 24%),
-      linear-gradient(130deg, var(--accent), var(--accent-2), var(--accent-3));
-    display: grid;
-    place-content: center;
-    text-align: center;
-    color: var(--ink-dark);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-
-  .placeholder strong {
-    font-size: 0.86rem;
-  }
-
-  .placeholder small {
-    margin-top: 0.3rem;
-    font-size: 0.72rem;
-    font-weight: 700;
+    width: 100%;
+    object-fit: cover;
+    display: block;
   }
 
   .recipe-grid {
@@ -214,7 +201,7 @@ const pageTitle = `${cocktail.name} Recipe`;
       grid-template-columns: 1fr;
     }
 
-    .placeholder {
+    .hero-image {
       min-height: 160px;
     }
   }

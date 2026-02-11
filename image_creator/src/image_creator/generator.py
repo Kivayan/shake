@@ -9,13 +9,13 @@ import httpx
 from litellm import Router
 
 MODEL_REGISTRY: dict[str, str] = {
-    "google/gemini-3-pro-image-preview": "google/gemini-3-pro-image-preview",
-    "google/gemini-2.5-flash-image": "google/gemini-2.5-flash-image",
-    "bytedance-seed/seedream-4.5": "bytedance-seed/seedream-4.5",
-    "openai/gpt-5-image-mini": "openai/gpt-5-image-mini",
-    "openai/gpt-5-image": "openai/gpt-5-image",
-    "sourceful/riverflow-v2-fast": "sourceful/riverflow-v2-fast",
-    "sourceful/riverflow-v2-pro": "sourceful/riverflow-v2-pro",
+    "gemini-3": "google/gemini-3-pro-image-preview",
+    "gemini-2.5-flash": "google/gemini-2.5-flash-image",
+    "seedream-4.5": "bytedance-seedream-4.5",
+    "gpt-5-image-mini": "openai/gpt-5-image-mini",
+    "gpt-5-image": "openai/gpt-5-image",
+    "riverflow-v2-fast": "sourceful/riverflow-v2-fast",
+    "riverflow-v2-pro": "sourceful/riverflow-v2-pro",
 }
 
 OPENROUTER_PREFIX = "openrouter/"

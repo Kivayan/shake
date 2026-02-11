@@ -11,9 +11,10 @@
     "data:normalize": "node scripts/normalize-cocktails.mjs"
   },
   "dependencies": {
+    "@astrojs/check": "^0.9.6",
     "astro": "^5.4.0"
   },
   "devDependencies": {
-    "typescript": "^5.8.2"
+    "typescript": "^5.9.3"
   }
 }

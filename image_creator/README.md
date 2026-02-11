@@ -36,13 +36,13 @@ uv run cocktail-images all \
 
 The CLI uses LiteLLM Router and accepts these friendly model names:
 
-- `google/gemini-3-pro-image-preview`
-- `google/gemini-2.5-flash-image`
-- `bytedance-seed/seedream-4.5`
-- `openai/gpt-5-image-mini`
-- `openai/gpt-5-image`
-- `sourceful/riverflow-v2-fast`
-- `sourceful/riverflow-v2-pro`
+- `gemini-3-pro`
+- `gemini-2.5-flash`
+- `seedream-4.5`
+- `gpt-5-image-mini`
+- `gpt-5-image`
+- `riverflow-v2-fast`
+- `riverflow-v2-pro`
 
 Each friendly name is routed to its OpenRouter deployment (`openrouter/<friendly-name>`), and unsupported request params are dropped automatically to keep payloads compatible across the full list.
 
